@@ -1,8 +1,19 @@
 import { getSystemStats } from "../services/hardwareService.js"
+import 'dotenv/config'
 
 export const setupSystemSocket = (wss) => {
     wss.on('connection', (ws, req) => {
         const clientIp = req.socket.remoteAddress
+
+        const clientKey = req.headers['x-api-key']
+        const secretKey = process.env.SECRET_KEY
+
+        if (clientKey !== secretKey) {
+            console.log(`[!] Unauthorized connection attempt from ${clientIp} with key: ${clientKey}`)
+            ws.close(1008, "Unauthorized: Invalid API Key")
+            return
+        }
+
         console.log(`[+] Android is connected with ID: ${clientIp}`)
 
         const intervalId = setInterval(async () => {
